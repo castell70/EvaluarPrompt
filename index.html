@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluador de Prompts para IA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f0f8ff;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        .container {
+            max-width: 800px;
+            padding: 20px;
+        }
+        
+        .app-container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #ff8c00; /* naranja */
+            font-weight: bold;
+            font-size: 2.5rem;
+        }
+        
+        .difficulty-selector {
+            margin-bottom: 20px;
+        }
+        
+        .prompt-input {
+            margin-bottom: 20px;
+        }
+        
+        .prompt-box {
+            border: 3px solid #4b6bfb;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.1rem;
+            resize: none;
+            box-shadow: 0 5px 15px rgba(75, 107, 251, 0.1);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(145deg, #0d47a1, #1976d2);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: bold;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(145deg, #0c408d, #1565c0);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(2px);
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-container {
+            text-align: center;
+            margin-top: 30px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .trophy-icon {
+            font-size: 8rem;
+            color: #ffc107;
+            text-shadow: 0 5px 15px rgba(255, 193, 7, 0.3);
+        }
+        
+        .sad-icon {
+            font-size: 8rem;
+            color: #6c757d;
+        }
+        
+        .result-message {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .success-message {
+            color: #28a745;
+        }
+        
+        .failure-message {
+            color: #dc3545;
+        }
+        
+        .loading-spinner {
+            width: 4rem;
+            height: 4rem;
+            border-width: 0.5rem;
+        }
+        
+        .history-container {
+            margin-top: 40px;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: #f8f9fa;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .history-title {
+            color: #4b6bfb;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .history-item {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+        }
+        
+        .history-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        
+        .history-success {
+            color: #ffc107;
+        }
+        
+        .history-failure {
+            color: #6c757d;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            width: 45%;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4b6bfb;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #6c757d;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .chat-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chat-bubble {
+            max-width: 80%;
+            padding: 15px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .user-bubble {
+            background-color: #4b6bfb;
+            color: white;
+            border-bottom-right-radius: 5px;
+            margin-left: auto;
+        }
+        
+        .ai-bubble {
+            background-color: #e9ecef;
+            color: #212529;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .debug-info {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .debug-info.show {
+            display: block;
+        }
+        
+        .tooltip-custom {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        
+        .tooltip-custom .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .tooltip-custom:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .example-card {
+            background-color: #e8f4ff;
+            border-left: 5px solid #4b6bfb;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .celebration.show {
+            display: block;
+        }
+        
+        .btn.btn-outline-info {
+            background: linear-gradient(145deg, #00acc1, #26c6da);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: bold;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .btn.btn-outline-info:hover {
+            transform: translateY(-4px);
+            box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(145deg, #0097a7, #00acc1);
+        }
+        
+        .btn.btn-outline-info:active {
+            transform: translateY(2px);
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Restore button (orange) placed between other action buttons visually */
+        #resetBtn {
+            background: linear-gradient(145deg, #ff8c00, #ffb84d);
+            border: none;
+            color: white;
+            border-radius: 16px;
+            padding: 12px 25px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 4px 4px 8px rgba(0,0,0,0.15);
+            transition: all 0.25s;
+        }
+
+        #resetBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.2);
+            background: linear-gradient(145deg, #ff7f00, #ff9b3d);
+        }
+
+        #resetBtn:active {
+            transform: translateY(2px);
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.12);
+        }
+
+        /* Notification box styling for warnings, info, success */
+        .notification {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin: 12px 0;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+            max-width: 100%;
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        .notification.info {
+            background: #e8f7ff;
+            color: #055160;
+            border: 1px solid #bfefff;
+        }
+
+        .notification.warning {
+            background: #fff4e5;
+            color: #7a4100;
+            border: 1px solid #ffd8a8;
+        }
+
+        .notification.success {
+            background: #e6ffef;
+            color: #0b5e3a;
+            border: 1px solid #b8ffd0;
+        }
+
+        /* Powered by animation and styling */
+        .powered {
+            color: #ff8c00;
+            font-weight: bold;
+            animation: slowBlink 3s ease-in-out infinite;
+        }
+
+        @keyframes slowBlink {
+            0%   { opacity: 1; }
+            50%  { opacity: 0.25; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-container">
+            <div class="header">
+                <h1 class="animate__animated animate__bounceIn">Evaluador de Prompts para IA</h1>
+                <p class="lead">¡Diviértete escribiendo un prompt y veremos si tiene lógica, prueba todos los niveles!</p>
+            </div>
+            
+            <div class="difficulty-selector mb-3">
+                <label for="difficultyLevel" class="form-label fw-bold">Nivel de Dificultad:</label>
+                <select id="difficultyLevel" class="form-select">
+                    <option value="basic" selected>Básico</option>
+                    <option value="intermediate">Intermedio</option>
+                    <option value="advanced">Avanzado</option>
+                </select>
+            </div>
+            
+            <div class="prompt-input">
+                <textarea id="promptInput" class="form-control prompt-box" rows="4" placeholder="Escribe tu prompt aquí... Por ejemplo: 'Genera una historia sobre un personaje que viaja al futuro y encuentra una versión más joven de sí mismo'"></textarea>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button id="submitBtn" class="btn submit-btn animate__animated animate__pulse">Evaluar Prompt</button>
+                <button id="resetBtn" class="btn" title="Restaurar la aplicación">Restaurar</button>
+                <button id="helpBtn" class="btn btn-outline-info">
+                    <i class="bi bi-info-circle-fill"></i> Ayuda
+                </button>
+            </div>
+            
+            <p class="text-muted small mt-2" style="text-align: right;"><span class="powered">Powered by ITCPO</span></p>
+
+            <!-- Central notification box for warnings/notifications -->
+            <div id="notificationBox" class="notification info" role="status" aria-live="polite"></div>
+            
+            <div id="resultContainer" class="result-container hidden">
+                <!-- Results will be displayed here -->
+            </div>
+            
+            <div id="loadingContainer" class="result-container hidden">
+                <div class="spinner-border loading-spinner text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3">Evaluando tu prompt...</p>
+            </div>
+            
+            <div id="debugInfo" class="debug-info">
+                <h5>Información de evaluación:</h5>
+                <ul id="debugList">
+                </ul>
+            </div>
+            
+            <div id="historyContainer" class="history-container">
+                <h3 class="history-title">Tu Historial</h3>
+                <div id="historyList">
+                    <!-- History items will be added here -->
+                    <p class="text-center text-muted">Aún no tienes historial. ¡Comienza evaluando tu primer prompt!</p>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-number" id="correctCount">0</div>
+                        <div class="stat-label">Correctos</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="incorrectCount">0</div>
+                        <div class="stat-label">Incorrectos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="celebration" class="celebration"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/confetti-js@0.0.18/dist/index.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize stats from localStorage
+            let stats = JSON.parse(localStorage.getItem('promptStats')) || {
+                correct: 0,
+                incorrect: 0,
+                history: []
+            };
+            
+            updateStatsDisplay();
+            updateHistoryDisplay();
+            
+            // Submit button click handler
+            $("#submitBtn").click(function() {
+                const promptText = $("#promptInput").val().trim();
+                
+                if (!promptText) {
+                    showNotification("Por favor, escribe un prompt antes de evaluarlo.", "warning");
+                    return;
+                }
+                
+                // Show loading state
+                $("#resultContainer").addClass("hidden");
+                $("#loadingContainer").removeClass("hidden");
+                $("#debugInfo").removeClass("show");
+                
+                // Call API endpoint with timeout to simulate network delay
+                setTimeout(function() {
+                    evaluatePrompt(promptText);
+                }, 1500);
+            });
+            
+            // Help button click handler
+            $("#helpBtn").click(function() {
+                // Using Bootstrap's modal functionality to show help popup
+                var helpModal = new bootstrap.Modal(document.getElementById('helpModal'), {});
+                helpModal.show();
+            });
+            
+            function evaluatePrompt(promptText) {
+                // Improved evaluation logic for more accurate assessment
+                
+                // Get the criteria used for evaluation
+                const debugList = $("#debugList");
+                debugList.empty();
+                
+                // Evaluation criteria
+                const criteria = [
+                    { 
+                        name: "Longitud adecuada", 
+                        pass: promptText.length > 20,
+                        message: promptText.length > 20 
+                            ? "✓ El prompt tiene una longitud adecuada." 
+                            : "✗ El prompt es demasiado corto. Se recomienda más detalle."
+                    },
+                    {
+                        name: "Verbo de acción presente",
+                        pass: hasActionVerb(promptText),
+                        message: hasActionVerb(promptText) 
+                            ? "✓ Contiene un verbo de acción claro." 
+                            : "✗ No se ha detectado un verbo de acción claro (generar, crear, escribir, etc.)"
+                    },
+                    {
+                        name: "Objetivo específico",
+                        pass: hasSpecificGoal(promptText),
+                        message: hasSpecificGoal(promptText) 
+                            ? "✓ El prompt tiene un objetivo específico." 
+                            : "✗ No se ha detectado un objetivo claro."
+                    },
+                    {
+                        name: "Estructura lógica",
+                        pass: hasLogicalStructure(promptText),
+                        message: hasLogicalStructure(promptText) 
+                            ? "✓ La estructura del prompt es lógica." 
+                            : "✗ La estructura podría mejorar para mayor claridad."
+                    }
+                ];
+                
+                // Show criteria in debug info
+                criteria.forEach(criterion => {
+                    debugList.append(`<li>${criterion.message}</li>`);
+                });
+                
+                // Calculate score - prompt passes if appropriate criteria are met
+                const totalCriteria = criteria.length;
+                const passedCriteria = criteria.filter(c => c.pass).length;
+                const passRatio = passedCriteria / totalCriteria;
+                
+                // Determine threshold based on the selected difficulty level
+                const level = $("#difficultyLevel").val(); // get selected difficulty level
+                let threshold;
+                if (level === "basic") {
+                    threshold = 0.5;
+                } else if (level === "advanced") {
+                    threshold = 0.9;
+                } else { // default to intermediate threshold
+                    threshold = 0.75;
+                }
+                
+                const success = passRatio >= threshold;
+                
+                // Show debug info
+                $("#debugInfo").addClass("show");
+                
+                // Display final result
+                displayResult(success, promptText);
+                saveToHistory(promptText, success);
+                
+                // Hide loading state
+                $("#loadingContainer").addClass("hidden");
+                
+                // Show celebration for successful prompts
+                if (success) {
+                    startCelebration();
+                }
+            }
+            
+            function hasActionVerb(text) {
+                const actionVerbs = [
+                    "generar", "genera", "crear", "crea", "escribir", "escribe", 
+                    "diseñar", "diseña", "explicar", "explica", "analizar", 
+                    "analiza", "resumir", "resume", "desarrollar", "desarrolla",
+                    "mostrar", "muestra", "listar", "lista", "describir", "describe",
+                    "calcular", "calcula", "predecir", "predice", "imaginar", "imagina",
+                    "sugerir", "sugiere", "producir", "produce", "evaluar", "evalúa",
+                    "presentar", "presenta", "simular", "simula", "componer", "compone"
+                ];
+                
+                const textLower = text.toLowerCase();
+                return actionVerbs.some(verb => textLower.includes(verb));
+            }
+            
+            function hasSpecificGoal(text) {
+                // Check if the prompt has nouns that indicate a specific output goal
+                const goalIndicators = [
+                    "historia", "texto", "imagen", "explicación", "análisis",
+                    "resumen", "guía", "plan", "lista", "código", "poema", "artículo",
+                    "reporte", "carta", "ensayo", "diálogo", "receta", "tutorial",
+                    "proyecto", "narrativa", "cuento", "documento", "mensaje", "informe",
+                    "descripción", "presentación", "esquema"
+                ];
+                
+                const textLower = text.toLowerCase();
+                
+                // Check if any goal indicators are present
+                const hasGoal = goalIndicators.some(indicator => textLower.includes(indicator));
+                
+                // Also check if the text is long enough to likely have a goal
+                return hasGoal || text.length > 50;
+            }
+            
+            function hasLogicalStructure(text) {
+                // Check if text has multiple parts/segments with logical flow
+                
+                // Has formatting elements like commas, periods, bullet points
+                const hasFormatting = /[,.:;]/.test(text) || text.includes("-") || /\d+\./.test(text);
+                
+                // Has conditions or sequence indicators
+                const hasConditions = text.toLowerCase().includes("si ") || 
+                                     text.toLowerCase().includes("cuando ") ||
+                                     text.toLowerCase().includes("después ") ||
+                                     text.toLowerCase().includes("primero ") ||
+                                     text.toLowerCase().includes("segundo ") ||
+                                     text.toLowerCase().includes("finalmente ");
+                
+                // Has connecting words
+                const hasConnectors = text.toLowerCase().includes(" y ") ||
+                                     text.toLowerCase().includes(" pero ") ||
+                                     text.toLowerCase().includes(" además ") ||
+                                     text.toLowerCase().includes(" también ");
+                
+                // Multiple sentences indicate structure
+                const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+                const hasMultipleSentences = sentences.length > 1;
+                
+                return hasFormatting || hasConditions || hasConnectors || hasMultipleSentences || text.length > 80;
+            }
+            
+            function displayResult(success, promptText) {
+                const resultContainer = $("#resultContainer");
+                resultContainer.empty();
+                
+                // Add chat bubbles
+                const userBubble = $('<div class="chat-bubble user-bubble animate__animated animate__fadeInRight"></div>');
+                userBubble.text(promptText);
+                
+                const aiBubble = $('<div class="chat-bubble ai-bubble animate__animated animate__fadeInLeft"></div>');
+                
+                if (success) {
+                    // Trophy result
+                    const resultHTML = `
+                        <i class="bi bi-trophy-fill trophy-icon animate__animated animate__tada"></i>
+                        <p class="result-message success-message animate__animated animate__bounceIn">¡Bien hecho, lo has logrado!</p>
+                        <p>Tu prompt tiene buena lógica y claridad.</p>
+                    `;
+                    aiBubble.html(resultHTML);
+                } else {
+                    // Sad face result
+                    const resultHTML = `
+                        <i class="bi bi-emoji-frown-fill sad-icon animate__animated animate__wobble"></i>
+                        <p class="result-message failure-message animate__animated animate__bounceIn">¡No te desanimes, inténtalo de nuevo!</p>
+                        <p>Tu prompt podría mejorar con más detalles o claridad. Revisa la información de evaluación abajo.</p>
+                    `;
+                    aiBubble.html(resultHTML);
+                }
+                
+                resultContainer.append(userBubble, aiBubble);
+                resultContainer.removeClass("hidden");
+            }
+            
+            function saveToHistory(promptText, success) {
+                // Truncate prompt text for display
+                const truncatedPrompt = promptText.length > 60 
+                    ? promptText.substring(0, 60) + "..." 
+                    : promptText;
+                
+                // Update stats
+                if (success) {
+                    stats.correct++;
+                } else {
+                    stats.incorrect++;
+                }
+                
+                // Add to history array
+                stats.history.unshift({
+                    prompt: truncatedPrompt,
+                    fullPrompt: promptText,
+                    success: success,
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Keep only last 10 items
+                if (stats.history.length > 10) {
+                    stats.history = stats.history.slice(0, 10);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('promptStats', JSON.stringify(stats));
+                
+                // Update display
+                updateStatsDisplay();
+                updateHistoryDisplay();
+            }
+            
+            function updateStatsDisplay() {
+                $("#correctCount").text(stats.correct);
+                $("#incorrectCount").text(stats.incorrect);
+            }
+            
+            function updateHistoryDisplay() {
+                const historyList = $("#historyList");
+                historyList.empty();
+                
+                if (stats.history.length === 0) {
+                    historyList.html('<p class="text-center text-muted">Aún no tienes historial. ¡Comienza evaluando tu primer prompt!</p>');
+                    return;
+                }
+                
+                stats.history.forEach(function(item) {
+                    const icon = item.success 
+                        ? '<i class="bi bi-trophy-fill history-icon history-success"></i>' 
+                        : '<i class="bi bi-emoji-frown-fill history-icon history-failure"></i>';
+                    
+                    const date = new Date(item.timestamp);
+                    const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                    
+                    const historyItem = $(`
+                        <div class="history-item animate__animated animate__fadeIn">
+                            ${icon}
+                            <div>
+                                <p class="mb-1">${item.prompt}</p>
+                                <small class="text-muted">${formattedDate}</small>
+                            </div>
+                        </div>
+                    `);
+                    
+                    historyList.append(historyItem);
+                });
+            }
+            
+            function showNotification(message, type = "info", autoHide = true, duration = 4000) {
+                // type: "info", "warning", "success"
+                const box = $("#notificationBox");
+                box.removeClass("info warning success").addClass(type).text(message).addClass("show");
+                // ensure aria-live
+                box.attr("role", "status");
+                if (autoHide) {
+                    setTimeout(function() {
+                        box.removeClass("show");
+                    }, duration);
+                }
+            }
+
+            // Restore / reset the entire application to initial state
+            function resetApp() {
+                // Clear localStorage stats
+                localStorage.removeItem('promptStats');
+
+                // Reset in-memory stats object
+                stats = { correct: 0, incorrect: 0, history: [] };
+
+                // Update UI displays
+                updateStatsDisplay();
+                updateHistoryDisplay();
+
+                // Clear input and outputs
+                $("#promptInput").val('');
+                $("#resultContainer").empty().addClass("hidden");
+                $("#loadingContainer").addClass("hidden");
+                $("#debugInfo").removeClass("show");
+
+                // Clear notification box
+                $("#notificationBox").removeClass("show info warning success").text('');
+
+                // Stop and clear celebration canvas if visible
+                const canvas = document.getElementById('celebration');
+                if (canvas) {
+                    canvas.classList.remove('show');
+                    try {
+                        const ctx = canvas.getContext && canvas.getContext('2d');
+                        if (ctx) {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        }
+                    } catch (e) {
+                        // ignore if not available
+                    }
+                }
+
+                showNotification("La aplicación ha sido restaurada. Puedes comenzar de nuevo.", "success", true, 3000);
+            }
+
+            // Bind reset button -> show custom confirmation modal with notification box
+            $(document).on('click', '#resetBtn', function() {
+                // Populate the modal notification text and show the modal
+                $('#confirmResetNotification').removeClass().addClass('notification warning show').text('¿Deseas restaurar la aplicación y borrar tu historial y estadísticas actuales? Esta acción no se puede deshacer.');
+                var confirmModal = new bootstrap.Modal(document.getElementById('confirmResetModal'), {});
+                confirmModal.show();
+            });
+
+            // Confirm button in modal performs the reset
+            $(document).on('click', '#confirmResetBtn', function() {
+                resetApp();
+                // hide the modal after action
+                var confirmModalEl = document.getElementById('confirmResetModal');
+                var modalInstance = bootstrap.Modal.getInstance(confirmModalEl);
+                if (modalInstance) modalInstance.hide();
+            });
+
+            // Cancel button simply hides the modal
+            $(document).on('click', '#cancelResetBtn', function() {
+                var confirmModalEl = document.getElementById('confirmResetModal');
+                var modalInstance = bootstrap.Modal.getInstance(confirmModalEl);
+                if (modalInstance) modalInstance.hide();
+            });
+
+            function startCelebration() {
+                const confettiSettings = { target: 'celebration', max: 150, size: 1.5, animate: true, props: ['circle', 'square', 'triangle', 'line'], colors: [[165,104,246],[230,61,135],[0,199,228],[253,214,126]], clock: 25 };
+                const confetti = new ConfettiGenerator(confettiSettings);
+                confetti.render();
+                
+                $('#celebration').addClass('show');
+                
+                setTimeout(function() {
+                    $('#celebration').removeClass('show');
+                    confetti.clear();
+                }, 3000);
+            }
+            
+            // Example import functionality
+            $(document).on('click', '.example-button', function() {
+                const exampleText = $(this).data('example');
+                $("#promptInput").val(exampleText);
+                
+                // Scroll to the prompt input
+                $('html, body').animate({
+                    scrollTop: $("#promptInput").offset().top - 100
+                }, 500);
+                
+                // Focus on the input
+                $("#promptInput").focus();
+            });
+            
+            // Keyboard shortcut - Ctrl+Enter to evaluate
+            $("#promptInput").keydown(function(e) {
+                if (e.ctrlKey && e.keyCode === 13) {
+                    $("#submitBtn").click();
+                }
+            });
+        });
+    </script>
+
+    <!-- Added Bootstrap Modal for Help -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header bg-info text-white">
+            <h5 class="modal-title" id="helpModalLabel">Ayuda - Estructura de Prompts</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p>Para crear un prompt eficaz para la IA, asegúrate de incluir:</p>
+            <ul>
+              <li><strong>Un verbo de acción claro</strong> que indique qué debe hacer la IA (generar, crear, escribir, analizar, etc.)</li>
+              <li><strong>Un objetivo específico</strong> que indique qué resultado esperas</li>
+              <li><strong>Contexto suficiente</strong> para que la IA entienda la tarea</li>
+              <li><strong>Restricciones o detalles adicionales</strong> que definan el formato, tono, o estilo (opcional)</li>
+            </ul>
+            
+            <div class="example-card">
+              <p><strong>Ejemplo completo:</strong></p>
+              <p>"Genera una historia sobre un aventurero que viaja a una ciudad futurista en busca de un tesoro escondido, utilizando lenguaje sencillo y un tono emocionante."</p>
+              <button class="btn btn-sm btn-outline-primary example-button" data-example="Genera una historia sobre un aventurero que viaja a una ciudad futurista en busca de un tesoro escondido, utilizando lenguaje sencillo y un tono emocionante.">Usar este ejemplo</button>
+              
+              <div class="mt-3">
+                <p><strong>Análisis del ejemplo:</strong></p>
+                <ul>
+                  <li>✓ Verbo de acción: "Genera"</li>
+                  <li>✓ Objetivo específico: "una historia"</li>
+                  <li>✓ Contexto: "sobre un aventurero que viaja a una ciudad futurista en busca de un tesoro escondido"</li>
+                  <li>✓ Detalles adicionales: "utilizando lenguaje sencillo y un tono emocionante"</li>
+                </ul>
+              </div>
+            </div>
+            
+            <hr>
+            <p><strong>Ejemplos prácticos:</strong></p>
+            <ol>
+              <li>
+                <p>"Crear una receta de cocina vegana que incluya quinoa, espinacas y aguacate, con instrucciones paso a paso."</p>
+                <button class="btn btn-sm btn-outline-primary example-button" data-example="Crear una receta de cocina vegana que incluya quinoa, espinacas y aguacate, con instrucciones paso a paso.">Usar este ejemplo</button>
+              </li>
+              <li>
+                <p>"Genera un análisis breve sobre los beneficios de la meditación diaria para mejorar la calidad del sueño."</p>
+                <button class="btn btn-sm btn-outline-primary example-button" data-example="Genera un análisis breve sobre los beneficios de la meditación diaria para mejorar la calidad del sueño.">Usar este ejemplo</button>
+              </li>
+              <li>
+                <p>"Escribe una carta motivacional para un estudiante que se prepara para sus exámenes finales, destacando la importancia de la perseverancia y la organización."</p>
+                <button class="btn btn-sm btn-outline-primary example-button" data-example="Escribe una carta motivacional para un estudiante que se prepara para sus exámenes finales, destacando la importancia de la perseverancia y la organización.">Usar este ejemplo</button>
+              </li>
+            </ol>
+            
+            <div class="alert alert-info mt-4">
+              <p><strong>Consejo:</strong> Puedes usar Ctrl+Enter como atajo para evaluar tu prompt después de escribirlo.</p>
+            </div>
+
+            <hr>
+            <p class="small text-muted mb-0">© Carlos Alfredo Castillo Flores - ITCPO - 2024 &nbsp;&nbsp; Ver 2.0</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation modal for reset (uses notification-style text box for validation message) -->
+    <div class="modal fade" id="confirmResetModal" tabindex="-1" aria-labelledby="confirmResetModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header bg-warning text-dark">
+            <h5 class="modal-title" id="confirmResetModalLabel">Confirmar Restauración</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Notification-style box used to present the validation/confirmation message -->
+            <div id="confirmResetNotification" class="notification warning show" role="status" aria-live="polite">
+              ¿Deseas restaurar la aplicación y borrar tu historial y estadísticas actuales? Esta acción no se puede deshacer.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="cancelResetBtn" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" id="confirmResetBtn" class="btn btn-warning">Restaurar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>
